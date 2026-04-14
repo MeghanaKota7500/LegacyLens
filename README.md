@@ -6,11 +6,9 @@ LegacyLens takes legacy COBOL source and uses an LLM - grounded in a small knowl
 
 1. **Explain** the code in plain English for developers who have never seen COBOL
 2. **Review** it for modernization risks (decimal precision, REDEFINES, PERFORM THRU, EBCDIC sort order, etc.)
-3. **Translate** it to idiomatic Python, with explicit "Translation Notes" flagging any uncertainty
+3. **Translate** it to Python, with explicit "Translation Notes" flagging any uncertainty
 
 The tool runs on Groq's free tier, uses ChromaDB for local vector storage, and wraps everything in a Streamlit UI.
-
----
 
 ## Why I built this
 
@@ -19,8 +17,6 @@ I'm early in my GenAI journey, and I wanted a project where I would learn the fu
 Legacy modernization is one of the most valuable enterprise use cases for GenAI in 2026. Companies running decades-old COBOL systems (banks, telcom, insurance) are trying to modernize, but the engineers who understand COBOL are retiring and younger engineers don't know it. That gap is exactly what a tool like this is meant to bridge.
 
 **Here's the twist: I don't know COBOL either.** That's the whole point. I wanted to see how well a GenAI tool could help an engineer onboard to a legacy codebase they've never seen before because that is the real modernization problem the industry faces. I am my own first user.
-
----
 
 ## The most interesting thing I learned
 
@@ -36,11 +32,8 @@ This taught me that responsible GenAI engineering is mostly about **managing wha
 2. **Explicitly instructing the model to flag uncertainty** in a "Translation Notes" section at the end of every translation
 3. **Setting temperature to 0.1** for all code-generation calls — deterministic output is safer than creative output when the stakes are business logic correctness
 
----
-
 ## Architecture
 
-```
 ┌──────────────────────────────────────────────────────────────┐
 │                      Streamlit UI (app.py)                   │
 │         [ Explain ]  [ Review ]  [ Modernize ]               │
@@ -75,19 +68,19 @@ This taught me that responsible GenAI engineering is mostly about **managing wha
 | **Groq as the provider** | OpenAI-compatible API (portable to paid providers with a one-line change), free tier with no credit card, and the fastest Llama hosting available. The JD mentions Llama explicitly as a target foundation model. |
 | **ChromaDB with local embeddings** | Free, runs locally, no external vector DB service needed. The embedding model (`all-MiniLM-L6-v2`) runs on CPU. |
 | **Temperature 0.1–0.2** | Code translation needs reproducibility and conservative output. Creative code translation is broken code translation. |
-| **No Streamlit widgets for API key input** | Keys live in `.env`, never in the UI. Small thing, but it matters — exposing an API key field in a UI is how secrets get leaked. |
+| **No Streamlit widgets for API key input** | Keys live in `.env`, never in the UI. Small thing, but it matters - exposing an API key field in a UI is how secrets get leaked. |
 
 ---
 
 ## What I would build next (v2)
 
-This is v1 — deliberately scoped to be shippable in a weekend. If I had more time, here is my prioritized list:
+This is v1 - deliberately scoped to be shippable in a weekend. If I had more time, here is my prioritized list:
 
 1. **Execution-based evaluation.** Right now I eyeball the translations. For v2 I would build a harness that runs the original COBOL (via GnuCOBOL) on test inputs, runs the generated Python on the same inputs, and compares outputs. That is the only evaluation that really matters for code translation.
 2. **A fine-tuning experiment** on a small COBOL → Python dataset using LoRA on Llama 3.1 8B. See `notebooks/fine_tuning_notes.md` for how I'd approach it. I deliberately did not fine-tune v1 because the base model handles most cases and fine-tuning without good eval data would be theater.
 3. **Streaming responses** so long translations feel responsive in the UI.
 4. **A confidence score** on every translation, surfaced in the UI, based on asking the model to self-assess each line.
-5. **Support for more legacy languages** — old Java, Perl, PL/I.
+5. **Support for more legacy languages** - old Java, Perl, PL/I.
 
 ---
 
@@ -98,55 +91,17 @@ This is v1 — deliberately scoped to be shippable in a weekend. If I had more t
 - Python 3.10 or higher
 - A free Groq API key from [console.groq.com](https://console.groq.com) (no credit card)
 
-### Setup (Windows PowerShell)
-
-```powershell
-# Clone the repo
-git clone https://github.com/<your-username>/legacylens.git
-cd legacylens
-
-# Create and activate virtual environment
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Set up your API key
-copy .env.example .env
-# Then open .env in your editor and paste your Groq key
-```
-
-### Setup (Mac/Linux)
-
-```bash
-git clone https://github.com/<your-username>/legacylens.git
-cd legacylens
-
-python3 -m venv venv
-source venv/bin/activate
-
-pip install -r requirements.txt
-
-cp .env.example .env
-# Edit .env and paste your Groq key
-```
-
 ### Run it
 
 ```bash
 streamlit run app.py
 ```
 
-Your browser will open at `http://localhost:8501`. Pick a sample COBOL file from the dropdown, click one of the three action buttons, and watch the model work.
-
 ### First-run note
 
 The first time you launch the app, it will:
 1. Download the local embedding model (`all-MiniLM-L6-v2`, ~90 MB) — this is a one-time download
 2. Build the vector index from the `knowledge_base/` markdown files
-
-This takes about 30 seconds. Subsequent runs are instant.
 
 ---
 
@@ -194,8 +149,6 @@ Specific things to check on every translation:
 
 These are documented in detail in `knowledge_base/02_modernization_risks.md`, which is also what the RAG layer retrieves when generating translations.
 
----
-
 ## Tech stack
 
 - **Python 3.10+**
@@ -208,6 +161,3 @@ These are documented in detail in `knowledge_base/02_modernization_risks.md`, wh
 - **[python-dotenv](https://github.com/theskumar/python-dotenv)** — environment variables
 
 Total cost to run: **$0.00**. Everything uses free tiers or runs locally.
-
----
-
