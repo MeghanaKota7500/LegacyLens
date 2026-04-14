@@ -33,6 +33,7 @@ This taught me that responsible GenAI engineering is mostly about **managing wha
 3. **Setting temperature to 0.1** for all code-generation calls — deterministic output is safer than creative output when the stakes are business logic correctness
 
 ## Architecture
+```
 
 ┌──────────────────────────────────────────────────────────────┐
 │                      Streamlit UI (app.py)                   │
